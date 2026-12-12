@@ -8,6 +8,7 @@
   --accent-soft: #fdeee4;
   --danger: #b91c1c;
   --fav: #db2777;
+  --ok: #15803d;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -21,6 +22,7 @@
     --accent-soft: #3a2a1e;
     --danger: #f87171;
     --fav: #f472b6;
+    --ok: #4ade80;
     color-scheme: dark;
   }
 }
@@ -140,3 +142,31 @@ main { max-width: 1000px; margin: 0 auto; padding: 1.25rem 16px 3rem; }
 }
 .img-preview img { max-width: 260px; max-height: 180px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); }
 .field-error { color: var(--danger); font-size: 0.9rem; margin: -0.4rem 0 0; }
+
+/* Google Drive sync */
+.top-actions { display: flex; align-items: center; gap: 0.5rem; }
+.sync-pill {
+  background: var(--surface); color: var(--text); border-color: var(--line);
+  font-weight: 500; font-size: 0.9rem; padding: 0.45rem 0.85rem; white-space: nowrap;
+}
+.sync-pill.synced span { color: var(--ok); }
+.sync-pill.signin { border-color: var(--accent); color: var(--accent); }
+.sync-pill.error { border-color: var(--danger); color: var(--danger); }
+.sync-page { max-width: 640px; }
+.sync-page .lead { max-width: 60ch; }
+.steps { padding-left: 1.2rem; }
+.steps li { margin-bottom: 0.35rem; }
+.hint { color: var(--muted); font-size: 0.9rem; }
+.status-box {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 0.8rem 1rem; margin: 1rem 0 0;
+}
+.status-box.synced { border-color: var(--ok); }
+.status-box.error { border-color: var(--danger); color: var(--danger); }
+.status-box.signin { border-color: var(--accent); }
+.actions.left { justify-content: flex-start; flex-wrap: wrap; margin-top: 1rem; }
+@media (max-width: 480px) {
+  .wide-only { display: none; }
+  .top-actions button { padding: 0.45rem 0.8rem; }
+  .brand { font-size: 1.05rem; }
+}

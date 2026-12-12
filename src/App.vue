@@ -5,6 +5,8 @@ import { search } from '@/lib/search'
 import type { Recipe } from '@/lib/types'
 import RecipeForm from '@/components/RecipeForm.vue'
 import RecipeView from '@/components/RecipeView.vue'
+import SyncPanel from '@/components/SyncPanel.vue'
+import { sync, resume } from '@/lib/sync'
 import logoUrl from '@/assets/logo.svg'
 
 // --- simple hash routing: #/ , #/r/<id> , #/new , #/edit/<id>
@@ -21,6 +23,7 @@ const goBack = () => history.back()
 const view = computed(() => {
   const h = route.value.replace(/^#\/?/, '')
   if (h === 'new') return { name: 'new' as const }
+  if (h === 'sync') return { name: 'sync' as const }
   const m = h.match(/^(r|edit)\/(.+)$/)
   if (m) {
     const recipe = store.recipes.find((r) => r.id === decodeURIComponent(m[2]!))
@@ -101,13 +104,33 @@ function del(r: Recipe) {
   }
 }
 const brokenImages = reactive(new Set<string>())
+function onSyncPill() {
+  if (sync.status === 'signin') void resume()
+  else go('#/sync')
+}
 const pickTag = (t: string) => (category.value = category.value === t ? '' : t)
 </script>
 
 <template>
   <header class="top">
     <a href="#/" class="brand"><img :src="logoUrl" alt="" class="logo" width="30" height="30" /> Filling Meals</a>
-    <button @click="go('#/new')">+ Add recipe</button>
+    <div class="top-actions">
+      <button
+        v-if="sync.status !== 'unavailable'"
+        class="sync-pill"
+        :class="sync.status"
+        :title="sync.status === 'signin' ? 'Sign in to Google again to keep syncing' : 'Google Drive sync'"
+        @click="onSyncPill"
+      >
+        <span aria-hidden="true">☁</span>
+        {{
+          { off: 'Sync', signin: 'Tap to sync', syncing: 'Syncing…', synced: 'Synced', error: 'Sync error', unavailable: '' }[
+            sync.status
+          ]
+        }}
+      </button>
+      <button @click="go('#/new')">+ Add<span class="wide-only"> recipe</span></button>
+    </div>
   </header>
 
   <main>
@@ -120,6 +143,7 @@ const pickTag = (t: string) => (category.value = category.value === t ? '' : t)
       @edit="go(`#/edit/${encodeURIComponent(view.recipe.id)}`)"
       @remove="del(view.recipe)"
     />
+    <SyncPanel v-else-if="view.name === 'sync'" @back="go('#/')" />
     <RecipeForm v-else-if="view.name === 'new'" :categories="categories" @save="save" @cancel="go('#/')" />
     <RecipeForm
       v-else-if="view.name === 'edit'"
@@ -155,6 +179,9 @@ const pickTag = (t: string) => (category.value = category.value === t ? '' : t)
         <p>
           Choose your <em>Filling Meals</em> PDF and the app will pull out every recipe. The file is read on
           this device only – it is never uploaded – and the recipes are saved in this browser.
+        </p>
+        <p v-if="sync.status !== 'unavailable'" class="hint">
+          Already set up on another device? <a href="#/sync">Connect Google Drive</a> to get your recipes here instead.
         </p>
         <label class="file" :class="{ busy: importing }">
           <input ref="pdfInput" type="file" accept="application/pdf" :disabled="importing" @change="onPdf" />
