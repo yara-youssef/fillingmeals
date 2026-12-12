@@ -49,11 +49,9 @@ Google renames these console pages from time to time, so the labels may differ s
 5. **Clients → Create client**: type **Web application**. Under **Authorized JavaScript origins** add
    `https://yara-youssef.github.io` (and `http://localhost:5173` for local development). Create it and copy
    the **Client ID** (it ends in `.apps.googleusercontent.com`). The client ID is not a secret.
-6. In this GitHub repository: **Settings → Secrets and variables → Actions → Variables → New repository
-   variable**, name `GOOGLE_CLIENT_ID`, value = the client ID.
-7. **Actions → Deploy to GitHub Pages → Run workflow** (or push any change) to rebuild the site.
-
-The ☁ button then appears on the site. For local development, put `VITE_GOOGLE_CLIENT_ID=…` in a
+6. Put the client ID in `DEFAULT_CLIENT_ID` in `src/lib/sync/index.ts` (this site's ID is already there).
+   Alternatively, set it as a repository variable named `GOOGLE_CLIENT_ID` (**Settings → Secrets and
+   variables → Actions → Variables**), which overrides the one in the code; then re-run the deploy workflow. For local development, put `VITE_GOOGLE_CLIENT_ID=…` in a
 `.env.local` file.
 
 ## Code
