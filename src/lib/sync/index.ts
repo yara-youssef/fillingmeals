@@ -3,8 +3,11 @@ import { store, getSyncData, applySyncData, parseSyncFile, serializeSyncData } f
 import { merge, fingerprint, type SyncData } from './merge'
 import * as drive from './drive'
 
-/** OAuth client id from Google Cloud (public, not a secret). Set at build time; see README. */
-export const GOOGLE_CLIENT_ID: string = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim() ?? ''
+/** OAuth client id from Google Cloud (public, not a secret). */
+const DEFAULT_CLIENT_ID = '965287328823-4c98leatpoclmbdnci241hgp3haauahu.apps.googleusercontent.com'
+/** VITE_GOOGLE_CLIENT_ID (e.g. the GOOGLE_CLIENT_ID repository variable) overrides the default; see README. */
+export const GOOGLE_CLIENT_ID: string =
+  (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim() || DEFAULT_CLIENT_ID
 
 const ON_KEY = 'filling-meals-drive-sync'
 const FILE_KEY = 'filling-meals-drive-file'
