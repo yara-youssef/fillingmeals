@@ -18,8 +18,43 @@ A small web app for searching and keeping recipes – including the recipes from
   the recipe and as a thumbnail on its card; recipes without one look as before. Picture links on book
   recipes are kept when the book is re-imported.
 - **Add your own:** "+ Add recipe". Any recipe (book ones too) can be edited or deleted.
-- **Storage:** everything is saved in your browser (`localStorage`), so each device/browser has its own
-  copy. Use **Export backup** / **Restore backup** to move recipes between devices.
+- **Storage:** everything is saved in your browser (`localStorage`). Turn on **Google Drive sync** (the ☁
+  button) to keep all your devices in step, or use **Export backup** / **Restore backup** by hand.
+
+## Google Drive sync
+
+The app signs in with Google in the browser and keeps a file called **Filling Meals recipes.json** in your
+Drive. Every device signed in to the same Google account reads and updates it. There is no server: the app
+talks to Google directly.
+
+- **What's synced:** recipes (book and your own), picture links, favorites, and deletions.
+- **When:** a couple of seconds after each change, when you open or return to the app, and every few minutes
+  while it's open. Changes are merged recipe by recipe, so edits on different devices are all kept; if the
+  same recipe is edited on two devices before they sync, the latest edit wins.
+- **Permissions:** the app asks only for `drive.file`, which lets it see the files it created itself, not
+  the rest of your Drive.
+- **Sign-in:** Google's sign-in from a website lasts about an hour. After that the ☁ button says
+  **Tap to sync**; one tap carries on (usually without asking anything).
+
+### One-time setup (Google Cloud)
+
+Drive sync needs a Google "OAuth client ID" for this website. It's free and takes about 5 minutes.
+Google renames these console pages from time to time, so the labels may differ slightly.
+
+1. Go to <https://console.cloud.google.com/>, sign in, and create a project (e.g. "Filling Meals").
+2. **APIs & Services → Library**: search for **Google Drive API** and click **Enable**.
+3. **Google Auth Platform** (or **APIs & Services → OAuth consent screen**): click **Get started**,
+   enter an app name ("Filling Meals") and your email, choose **External** as the audience, and finish.
+4. **Audience**: under **Test users**, add your own Google account (and anyone else who will use sync).
+5. **Clients → Create client**: type **Web application**. Under **Authorized JavaScript origins** add
+   `https://yara-youssef.github.io` (and `http://localhost:5173` for local development). Create it and copy
+   the **Client ID** (it ends in `.apps.googleusercontent.com`). The client ID is not a secret.
+6. In this GitHub repository: **Settings → Secrets and variables → Actions → Variables → New repository
+   variable**, name `GOOGLE_CLIENT_ID`, value = the client ID.
+7. **Actions → Deploy to GitHub Pages → Run workflow** (or push any change) to rebuild the site.
+
+The ☁ button then appears on the site. For local development, put `VITE_GOOGLE_CLIENT_ID=…` in a
+`.env.local` file.
 
 ## Code
 
@@ -27,6 +62,8 @@ A small web app for searching and keeping recipes – including the recipes from
 - `src/lib/parseBook.ts` – splits those lines into recipes (anchored on the "Serves N | Prep …" line)
 - `src/lib/search.ts` – search and ranking
 - `src/lib/store.ts` – saving, add/edit/delete, backup import/export
+- `src/lib/sync/` – Google Drive sync: `merge.ts` (combining two copies), `drive.ts` (sign-in and the Drive
+  file), `index.ts` (when to sync)
 - `src/App.vue`, `src/components/` – the UI
 
 ## Development
